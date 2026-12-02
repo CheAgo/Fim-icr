@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faltam 115h - Fim da Residência</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #09090b; color: #f4f4f5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+  .card { background: #18181b; border: 1px solid #27272a; border-radius: 24px; padding: 28px 20px; max-width: 420px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,.65); }
+  .small { font-size: 13px; letter-spacing: 2px; color: #fb923c; font-weight: 700; text-transform: uppercase; }
+  .data-topo { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); border-radius: 12px; padding: 10px; margin: 14px 0 6px; font-size: 14px; color: #d4d4d8; }
+  .data-topo b { color: #fdba74; }
+  h1 { font-size: 58px; line-height: 1; margin: 10px 0 4px; color: #ffffff; }
+  h1 span { font-size: 19px; color: #fb923c; }
+  .sub { color: #d4d4d8; font-size: 14px; margin-bottom: 6px; }
+  .data-linha { font-size: 13px; color: #a1a1aa; margin-bottom: 14px; }
+  .bar-bg { background: #27272a; height: 14px; border-radius: 99px; overflow: hidden; margin: 12px 0 8px; }
+  .bar { height: 100%; background: linear-gradient(90deg, #ea580c, #f97316, #fbbf24); width: 100%; transition: width 1s ease; }
+  .row { display: flex; justify-content: space-between; font-size: 12px; color: #a1a1aa; }
+  .box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .item { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.05); border-radius: 16px; padding: 12px 8px; }
+  .item b { display: block; font-size: 20px; color: #fb923c; margin-bottom: 2px; }
+  .item i { font-style: normal; font-size: 11px; color: #a1a1aa; text-transform: uppercase; letter-spacing: 1px; }
+  .footer { margin-top: 18px; font-size: 13px; color: #d4d4d8; line-height: 1.5; }
+  .footer b { color: #fdba74; }
+  .done { font-size: 24px; margin-top: 10px; color: #fb923c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="small">ICr - UTI - USP • Fim da Residência</div>
+
+  <div class="data-topo">Hoje: <b id="dataHoje">--/--/----</b> • <span id="horaAgora">--:--</span></div>
+
+  <h1 id="horas">115<span>h 00min</span></h1>
+  <div class="sub" id="minutos">6.900 minutos de trabalho até a liberdade</div>
+  <div class="data-linha">Início: <b style="color:#fff">01/12/2026 às 13h</b> • Fim: <b style="color:#fff">23/12/2026 às 07h</b></div>
+
+  <div class="bar-bg"><div class="bar" id="barra"></div></div>
+  <div class="row"><span id="feito">0% cumprido</span><span>Último plantão: 22/12</span></div>
+
+  <div class="box">
+    <div class="item"><b id="faltamDias">23</b><i>dias corridos até 23/12</i></div>
+    <div class="item"><b id="plantoes">3</b><i>plantões 24h</i></div>
+    <div class="item"><b id="hojeCurto">--/--</b><i>hoje</i></div>
+    <div class="item"><b id="proximo">12/12</b><i>próximo 24h</i></div>
+  </div>
+
+  <div class="footer" id="footer">Faltam <b>115h</b> de trabalho real.<br>Contagem começa em <b>01/12/2026</b>.<br>Depois do dia 22: recesso e nunca mais volta. 🎉</div>
+</div>
+
+<script>
+  const escala = [
+    [2026,11,1,13,0, 2026,11,1,16,0],
+    [2026,11,2,13,0, 2026,11,2,16,0],
+    [2026,11,3,13,0, 2026,11,3,16,0],
+    [2026,11,4,13,0, 2026,11,4,16,0],
+    [2026,11,7,13,0, 2026,11,7,16,0],
+    [2026,11,8,13,0, 2026,11,8,16,0],
+    [2026,11,9,13,0, 2026,11,9,16,0],
+    [2026,11,10,13,0, 2026,11,10,16,0],
+    [2026,11,11,13,0, 2026,11,11,16,0],
+    [2026,11,12,7,0, 2026,11,13,7,0],
+    [2026,11,14,8,0, 2026,11,14,12,0],
+    [2026,11,15,8,0, 2026,11,15,12,0],
+    [2026,11,16,8,0, 2026,11,16,12,0],
+    [2026,11,17,7,0, 2026,11,18,7,0],
+    [2026,11,21,8,0, 2026,11,21,12,0],
+    [2026,11,22,7,0, 2026,11,23,7,0],
+  ];
+
+  const totalHoras = 115;
+  const fim = new Date(2026, 11, 23, 7, 0);
+  const inicio = new Date(2026, 11, 1, 13, 0);
+
+  function atualizar() {
+    const agora = new Date();
+
+    const dataFmt = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const horaFmt = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const diaSemana = agora.toLocaleDateString('pt-BR', { weekday: 'long' });
+    document.getElementById('dataHoje').innerText = `${dataFmt} • ${diaSemana}`;
+    document.getElementById('horaAgora').innerText = horaFmt;
+    document.getElementById('hojeCurto').innerText = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+
+    if (agora < inicio) {
+      document.getElementById('horas').innerHTML = `115<span>h 00min</span>`;
+      document.title = `Faltam 115h - Fim da Residência`;
+      document.getElementById('minutos').innerText = `Começa em 01/12/2026 às 13h - 6.900 minutos no total`;
+      document.getElementById('barra').style.width = '100%';
+      document.getElementById('feito').innerText = `0% cumprido • Começa em 01/12/2026`;
+      document.getElementById('footer').innerHTML = `Hoje é <b>${dataFmt}</b>. Contagem começa em <b>01/12/2026 às 13h</b>.<br>Depois do dia 22: recesso e nunca mais volta. 🎉`;
+      return;
+    }
+
+    let restanteMs = 0;
+    escala.forEach(s => {
+      const ini = new Date(s[0], s[1], s[2], s[3], s[4]);
+      const fimTurno = new Date(s[5], s[6], s[7], s[8], s[9]);
+      if (agora < fimTurno) {
+        const comeco = agora > ini ? agora : ini;
+        restanteMs += (fimTurno - comeco);
+      }
+    });
+
+    let restanteHoras = restanteMs / 1000 / 60 / 60;
+    if (restanteHoras < 0) restanteHoras = 0;
+    const horasInt = Math.floor(restanteHoras);
+    const minutos = Math.floor((restanteHoras - horasInt) * 60);
+
+    document.getElementById('horas').innerHTML = `${horasInt}<span>h ${String(minutos).padStart(2,'0')}min</span>`;
+    document.title = restanteHoras <= 0 ? `ACABOU! - Fim da Residência` : `Faltam ${horasInt}h ${String(minutos).padStart(2,'0')}m - Fim da Residência`;
+    document.getElementById('minutos').innerText = `${Math.floor(restanteMs/1000/60).toLocaleString('pt-BR')} minutos até a liberdade`;
+    document.getElementById('barra').style.width = (restanteHoras / totalHoras * 100) + '%';
+    document.getElementById('feito').innerText = `${(100 - (restanteHoras/totalHoras*100)).toFixed(1)}% cumprido`;
+
+    const diasCorridos = Math.ceil((fim - agora) / 1000 / 60 / 60 / 24);
+    document.getElementById('faltamDias').innerText = diasCorridos > 0 ? diasCorridos : 0;
+
+    let plantoes = 0;
+    [new Date(2026,11,12,7,0), new Date(2026,11,17,7,0), new Date(2026,11,22,7,0)].forEach(d => {
+      if (agora < new Date(d.getTime() + 24*60*60*1000)) plantoes++;
+    });
+    document.getElementById('plantoes').innerText = plantoes;
+
+    const datas24h = [
+      { data: new Date(2026, 11, 12, 7, 0), texto: '12/12' },
+      { data: new Date(2026, 11, 17, 7, 0), texto: '17/12' },
+      { data: new Date(2026, 11, 22, 7, 0), texto: '22/12' }
+    ];
+    const prox = datas24h.find(p => agora < p.data);
+    document.getElementById('proximo').innerText = prox ? prox.texto : 'Nenhum!';
+
+    if (restanteHoras <= 0) {
+      document.getElementById('footer').innerHTML = `<div class="done">🎉 ACABOU em 23/12/2026! VOCÊ É LIVRE! 🎉</div>`;
+    } else {
+      document.getElementById('footer').innerHTML = `Hoje é <b>${dataFmt}</b>. Faltam <b>${horasInt}h ${minutos}min</b>.<br>Contagem começou em <b>01/12/2026</b>. Fim em <b>23/12/2026 às 07h</b>.`;
+    }
+  }
+
+  atualizar();
+  setInterval(atualizar, 1000);
+</script>
+</body>
+</html>
